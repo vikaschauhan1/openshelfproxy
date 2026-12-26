@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template: @APP_DIR@ is replaced with the app's Resources directory when the app first runs. NOT RUN on macOS. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.smartproxy.agent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@APP_DIR@/bin/smartproxy-agent-run</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>2</integer>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardErrorPath</key><string>~/Library/Logs/SmartProxy/agent.log</string>
+  <key>StandardOutPath</key><string>~/Library/Logs/SmartProxy/agent.log</string>
+</dict>
+</plist>

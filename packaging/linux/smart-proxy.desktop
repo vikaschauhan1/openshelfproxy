@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Smart Proxy
+Comment=One-click local proxy with safe system proxy management
+Exec=/opt/smart-proxy/bin/smartproxy open
+Icon=smart-proxy
+Terminal=false
+Categories=Network;
+Keywords=proxy;dns;network;

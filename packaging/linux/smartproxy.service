@@ -1,0 +1,22 @@
+[Unit]
+Description=Smart Proxy agent
+Documentation=file:///usr/share/doc/smart-proxy/user-guide.md
+After=graphical-session.target
+
+[Service]
+Type=simple
+# Restore first: undoes anything left behind by a crash, power loss or reboot, before the agent runs.
+ExecStartPre=-/opt/smart-proxy/bin/smartproxy restore
+ExecStart=/opt/smart-proxy/bin/smartproxy start
+# Runs after every stop or crash, including SIGKILL. Safe to repeat.
+ExecStopPost=-/opt/smart-proxy/bin/smartproxy restore
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=20
+NoNewPrivileges=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+
+[Install]
+WantedBy=default.target

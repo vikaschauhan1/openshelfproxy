@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+*.log
+.vite/
+build/
+dist-deb/
+apps/dashboard/public/images/
+dist-appimage/
+dist-rpm/
+dist-deb/
+*.deb
+*.rpm
+*.AppImage
+.env

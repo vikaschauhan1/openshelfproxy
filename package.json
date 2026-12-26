@@ -1,0 +1,27 @@
+{
+  "name": "smart-proxy",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Smart Proxy: one-click local proxy with safe system-proxy management",
+  "workspaces": [
+    "services/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build -w @smart-proxy/local-agent && npm run build -w @smart-proxy/dashboard",
+    "typecheck": "npm run typecheck -w @smart-proxy/local-agent && npm run typecheck -w @smart-proxy/dashboard",
+    "test": "npm run test -w @smart-proxy/local-agent",
+    "build:ubuntu-deb": "bash packaging/linux/build-deb.sh",
+    "test:network": "bash tests/networking/e2e-netns.sh",
+    "test:ui": "bash tests/networking/ui-netns.sh",
+    "build:rpm": "bash packaging/linux/build-rpm.sh",
+    "build:appimage": "bash packaging/linux/build-appimage.sh"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+case "$1" in
+  remove|upgrade|deconfigure)
+    # Stopping the unit runs "smartproxy restore", which puts back the user's previous proxy settings.
+    # Best effort for each logged-in user; it only touches Smart Proxy's own backup.
+    for dir in /run/user/*; do
+      [ -d "$dir" ] || continue
+      uid="$(basename "$dir")"
+      case "$uid" in ''|*[!0-9]*) continue ;; esac
+      systemctl --machine="${uid}@.host" --user stop smartproxy.service >/dev/null 2>&1 || true
+    done
+    if [ "$1" = "remove" ] && command -v systemctl >/dev/null 2>&1; then
+      systemctl --global disable smartproxy.service >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+exit 0

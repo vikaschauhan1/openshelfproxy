@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template: @APP_DIR@ is replaced when the app first runs. NOT RUN on macOS. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.smartproxy.watchdog</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@APP_DIR@/bin/smartproxy</string>
+    <string>watchdog</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ProcessType</key><string>Background</string>
+</dict>
+</plist>
