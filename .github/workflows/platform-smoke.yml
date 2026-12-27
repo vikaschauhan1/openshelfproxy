@@ -1,0 +1,97 @@
+name: Platform smoke (real OS)
+
+# Runs the real agent on real Windows, macOS and Linux runners and checks the operating system's OWN proxy settings.
+# Runners are disposable, so changing their proxy settings is safe. Start it by hand from the Actions tab at any time.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: source / ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: ubuntu-24.04, os: ubuntu-24.04 }
+          - { name: windows-latest, os: windows-latest }
+          - { name: macos-arm64, os: macos-latest }
+          - { name: macos-x64, os: macos-15-intel }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Linux prerequisites (GNOME settings schemas)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y gsettings-desktop-schemas libglib2.0-bin
+      - run: npm ci
+      - run: npm run build
+      - name: Show the network services / proxy tooling this runner has
+        run: |
+          case "$RUNNER_OS" in
+            macOS) networksetup -listallnetworkservices; sw_vers ;;
+            Windows) reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" //v ProxyEnable || true ;;
+            Linux) gsettings list-schemas | grep -c system.proxy || true ;;
+          esac
+      - name: Real-OS smoke test (connect, verify natively, disconnect, crash, restore, watchdog)
+        run: node tests/platform/smoke.mjs
+
+  windows-installer:
+    name: installer / windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $env:INNO_ISCC = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          ./packaging/windows/build-installer.ps1
+      - name: Install, test the installed copy, uninstall
+        shell: pwsh
+        run: ./tests/platform/windows-installer-smoke.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-installer
+          path: dist-win/*
+
+  macos-dmg:
+    name: dmg / ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos-arm64, os: macos-latest }
+          - { name: macos-x64, os: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build the dmg (unsigned)
+        run: bash packaging/macos/build-dmg.sh
+      - name: Mount, test the installed copy, LaunchAgents, uninstall
+        run: bash tests/platform/macos-dmg-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dmg-${{ matrix.name }}
+          path: dist-mac/*

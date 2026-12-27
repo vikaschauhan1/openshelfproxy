@@ -36,3 +36,13 @@ Windows: run the newer installer over the old one (it stops the agent and restor
 ## Package lifecycle test (needs root)
 
 `bash tests/packaging/deb-lifecycle.sh OLD.deb NEW.deb` installs the old package, upgrades, rolls back, and uninstalls while connected, checking after each step that the service is active, your files in `~/.config/smart-proxy` are kept, and your proxy settings are exactly as before. It is NOT RUN as part of CI (CI has no GNOME session).
+
+## Real Windows and macOS testing on GitHub (no machines needed)
+
+`.github/workflows/platform-smoke.yml` runs on every push and can be started by hand (Actions tab, "Platform smoke (real OS)", Run workflow). On disposable Windows and macOS runners it:
+
+1. runs the real agent from source and checks the OS's own proxy settings with native tools (`reg.exe`, `networksetup`): connect, real HTTP and HTTPS traffic, refusal of local and private addresses, exact restore after disconnect, restore after a hard kill, stale-session recovery at startup, and the watchdog;
+2. builds the Windows installer, installs it silently, runs the same smoke test against the installed copy, then uninstalls and checks cleanup (`tests/platform/windows-installer-smoke.ps1`);
+3. builds the unsigned `.dmg` on Apple Silicon and Intel, mounts it, runs the smoke test against the installed app, checks the LaunchAgents and KeepAlive, then runs the uninstall script (`tests/platform/macos-dmg-smoke.sh`).
+
+You can run the same scripts on your own Windows or Mac VM: `node tests/platform/smoke.mjs` (after `npm run build`). They change the machine's proxy settings and restore them, so use a disposable machine. A green run proves the product works on those systems for the runner image tested. It does not cover signing, SmartScreen or Gatekeeper behaviour, or other OS versions.
