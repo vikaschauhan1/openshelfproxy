@@ -23,7 +23,21 @@
 | After a network change the connection shows an error | The connection could not be restored; your previous proxy settings were put back. Click Connect again. |
 | A site says 403 "Refused by Smart Proxy" | The destination is a local or private address, which is always refused. |
 
-## Manual recovery without Smart Proxy
+## Windows and macOS (previews, not yet tested on real machines)
+
+| Symptom | Fix |
+|---|---|
+| Windows: "Windows protected your PC" | The installer is unsigned. Click More info, then Run anyway, only for a file from the official Releases page. |
+| Windows: proxy is managed by your organisation | A group-policy proxy cannot be changed; Smart Proxy says so and changes nothing. |
+| Windows: dashboard cannot reach the agent | Sign out and in, or open Smart Proxy from the Start menu. Logs: `%LOCALAPPDATA%\SmartProxy`. |
+| Windows: internet broken after a crash | `"%LOCALAPPDATA%\Programs\SmartProxy\bin\smartproxy.cmd" restore`. Or Settings, Network & Internet, Proxy, switch off "Use a proxy server". |
+| macOS: "cannot be opened because the developer cannot be verified" | The app is unsigned. Right-click it, choose Open, confirm. Or System Settings, Privacy & Security, Open Anyway. |
+| macOS: asks for an administrator password when connecting | `networksetup` may need it on some Macs or managed devices. Tell us in an issue with your macOS version. |
+| macOS: dashboard cannot reach the agent | Open Smart Proxy from Applications again. Logs: `~/Library/Logs/SmartProxy`. |
+| macOS: internet broken after a crash | `/Applications/Smart\ Proxy.app/Contents/Resources/bin/smartproxy restore`. Or System Settings, Network, your connection, Details, Proxies, switch everything off. |
+| macOS: a switched-off `127.0.0.1` proxy entry remains after disconnect | Expected: macOS cannot clear a proxy address once set. It is switched off and does nothing. |
+
+## Manual recovery without Smart Proxy (Ubuntu)
 
 If `smartproxy` is unavailable, reset the GNOME setting directly:
 

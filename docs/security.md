@@ -29,7 +29,7 @@ Neither is reachable from another device.
 
 ## System proxy changes
 
-- `gsettings` is run with fixed argument lists (no shell).
+- System tools are run with fixed argument lists, never through a shell: `gsettings` (Ubuntu), `reg.exe` and a WinINet refresh (Windows), `networksetup` (macOS). Nothing a browser sends is ever placed in a command.
 - Every key in `org.gnome.system.proxy*` is backed up before anything changes. The backup is written (0600, atomically) *before* the first change, and is never overwritten while a session is active.
 - Restore only touches keys Smart Proxy changed. If a key changed since, nothing is overwritten (`RECOVERY_REQUIRED`) unless you choose to force it.
 
@@ -48,6 +48,12 @@ An upstream password is stored with Secret Service (`secret-tool`, password pass
 - Credentials are returned only by a dedicated authenticated endpoint, are not in status or diagnostics, and are discarded when sharing stops.
 - Traffic between the phone and the computer is plain HTTP/SOCKS on the LAN (as with any Wi-Fi proxy). Use trusted networks.
 - Profiles are stored in a 0600 SQLite file; passwords only in the keyring (or memory).
+
+## Windows and macOS notes
+
+- Both run as the signed-in user, never as administrator or root. The Windows installer is per-user; macOS uses per-user LaunchAgents.
+- Files holding settings and backups are protected by your user profile permissions. On Windows `chmod` does nothing, so protection relies on the folders under `%APPDATA%` and `%LOCALAPPDATA%`.
+- The installers are **unsigned**, so you cannot rely on the operating system to prove who made them. Check the `.sha256` file against the Releases page and download only from the official project.
 
 ## Known limitations
 

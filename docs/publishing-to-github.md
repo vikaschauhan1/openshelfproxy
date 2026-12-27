@@ -23,8 +23,8 @@ Easiest way (works today, no setup):
 
 1. On your repository page click **Releases > Create a new release**.
 2. Click **Choose a tag**, type `v0.2.0`, and create it.
-3. Drag these files into the box: `dist-deb/smart-proxy_0.2.0_amd64.deb` and its `.sha256` file. You can add the AppImage and `.rpm` as well, with the note that they are less tested.
-4. In the description write: "Ubuntu 24.04 with GNOME only. See docs/getting-started.md. Windows and macOS are not supported yet."
+3. Drag these files into the box: `dist-deb/smart-proxy_0.2.0_amd64.deb` and its `.sha256` file. After you run the **Platform smoke (real OS)** workflow, its run page has the Windows `.exe` and macOS `.dmg` files under **Artifacts**; download and attach them too. You can add the AppImage and `.rpm` as well, with the note that they are less tested.
+4. In the description write: "Ubuntu 24.04 + GNOME is tested. Windows and macOS are previews, not yet tested on real machines and unsigned. See docs/getting-started.md."
 5. Click **Publish release**.
 
 Automatic way: pushing a tag such as `v0.2.0` runs `.github/workflows/release.yml`, which builds the packages on GitHub and drafts a release. That workflow has been checked for syntax but has **never run on GitHub**, so the first run may need small fixes. Look at the **Actions** tab if it fails.
