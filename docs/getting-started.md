@@ -2,7 +2,9 @@
 
 Smart Proxy helps your computer reach websites through a safer, private route, and lets your phone use your computer's internet the same way. You click buttons; you never type technical settings.
 
-**Works today:** Ubuntu Linux with the GNOME desktop (the normal Ubuntu look). Windows and Mac versions are not ready yet; please do not install them.
+**Tested and supported:** Ubuntu Linux with the GNOME desktop (the normal Ubuntu look).
+
+**Windows and Mac:** versions exist but have **not been tested on real Windows or Mac computers** and are not signed, so your computer will show security warnings. Treat them as a preview for people who are comfortable undoing proxy settings by hand. The steps below are for Ubuntu; the in-app **Help & User Guide** has the Windows and Mac steps.
 
 ## 1. Install (once, about 2 minutes)
 

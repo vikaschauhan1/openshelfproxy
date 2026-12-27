@@ -1,6 +1,6 @@
 # Smart Proxy User Guide
 
-Smart Proxy has four modes: **one-click local proxy**, **computer provides proxy** (share with a phone), **phone provides proxy**, and **use an existing proxy**. They are tested on **Ubuntu with the GNOME desktop**. Windows and macOS code exists but has not yet been run on those systems, so treat them as unsupported for now. **Full-device routing** (sending every program's traffic, not only those that follow the proxy setting) is not available.
+Smart Proxy has four modes: **one-click local proxy**, **computer provides proxy** (share with a phone), **phone provides proxy**, and **use an existing proxy**. They are tested on **Ubuntu with the GNOME desktop**. **Windows and macOS versions exist but have not yet been tested on real Windows or Mac computers** (see *Windows and macOS* below), so use them only if you are willing to help test and know how to undo the settings by hand. **Full-device routing** (sending every program's traffic, not only those that follow the proxy setting) is not available.
 
 ## What Smart Proxy does
 
@@ -16,8 +16,26 @@ Smart Proxy is not an anonymity or security guarantee. You are responsible for f
 
 ## Install and first launch
 
-1. Install the `.deb` package: `sudo apt install ./smart-proxy_0.2.0_amd64.deb`.
-2. Open **Smart Proxy** from the application menu. The agent starts automatically and your browser opens the dashboard.
+Pick your system. Ubuntu is the tested one.
+
+### Ubuntu (GNOME) — tested
+
+1. Download the `.deb` file from the Releases page and double-click it, then click **Install** (or run `sudo apt install ./smart-proxy_0.2.0_amd64.deb`).
+2. Log out and back in once.
+3. Press the Super key, type **Smart Proxy**, and open it. The agent starts automatically and your browser opens the dashboard.
+4. Check that the top right says **Agent: Ready**.
+
+### Windows 10 or 11 — NOT YET TESTED on real Windows
+
+1. Download `SmartProxy-Setup-<version>-x64.exe` from the Releases page. It is not signed, so Windows SmartScreen will warn you ("Windows protected your PC"). Only continue if you downloaded it from the official Releases page and checked its checksum.
+2. Run it. It installs for your user only and does not ask for administrator rights.
+3. Open **Smart Proxy** from the Start menu. The agent starts at every login. Your browser opens the dashboard.
+4. Check that the top right says **Agent: Ready**.
+
+### macOS — NOT YET TESTED on a real Mac
+
+1. Download the `.dmg` that matches your Mac (Apple Silicon or Intel) from the Releases page. It is not signed or notarized, so macOS will refuse to open it at first. You would have to allow it in System Settings, Privacy & Security, which is a security risk: do this only for a file from the official Releases page.
+2. Drag **Smart Proxy** to Applications and open it once. It sets itself up to start at login (no administrator password) and opens the dashboard.
 3. Check that the top right says **Agent: Ready**.
 
 If the page says it cannot reach the agent, see *Troubleshooting* below.
@@ -39,7 +57,13 @@ You never type an address or port.
 
 ### Which programs use it
 
-Chrome and Firefox set to "use system proxy settings" follow it. Terminal tools such as `curl`, `apt`, and some applications **ignore** the desktop proxy setting, so they are not covered.
+Browsers set to "use system proxy settings" (Chrome, Edge, Safari and Firefox with that option) follow it. Terminal tools such as `curl`, `apt`, and some applications **ignore** the system proxy setting, so they are not covered.
+
+### What changes on each system
+
+- **Ubuntu (GNOME):** the GNOME proxy settings. Nothing else.
+- **Windows:** your user's Internet Settings proxy (the same place as Settings, Network, Proxy). Your previous proxy, automatic-configuration script and bypass list are saved and put back.
+- **macOS:** the proxy of every active network service (Wi-Fi, Ethernet…). Your previous values are saved and put back. macOS cannot clear a proxy address once set, so a service that had none keeps a switched-off `127.0.0.1` entry afterwards. It does nothing.
 
 ## Disconnect
 
@@ -95,7 +119,7 @@ While connected, Smart Proxy checks the connection whenever your network changes
 ## Not available yet
 
 - **Full-device routing** (a VPN-style TUN interface for all programs): not implemented, because it needs administrator rights and careful route, DNS and leak handling that has not been built or tested.
-- **Windows and macOS:** the system-proxy code and installers are written but have **not been run** on those systems.
+- **Tested Windows and macOS support:** the code and installers are written but have **not been run** on those systems. See *Windows and macOS* in the FAQ.
 
 ## What it can and cannot unblock
 
@@ -133,13 +157,21 @@ Passwords are stored in your system keyring. If none is available, the password 
 
 If you or another program changed the proxy settings while Smart Proxy was connected, Smart Proxy does not overwrite your newer changes. The dashboard shows **Recovery required**. Choose **Restore my original settings** to go back to the settings from before Smart Proxy, or leave them as they are.
 
-From a terminal you can also run `smartproxy restore` (safe to repeat) or `smartproxy restore --force`.
+From a terminal you can also run `smartproxy restore` (safe to repeat) or `smartproxy restore --force`:
+
+- **Ubuntu:** `smartproxy restore`
+- **Windows:** `"%LOCALAPPDATA%\Programs\SmartProxy\bin\smartproxy.cmd" restore` (Command Prompt)
+- **macOS:** `/Applications/Smart\ Proxy.app/Contents/Resources/bin/smartproxy restore` (Terminal)
+
+If the agent is stopped or crashes, a small helper puts your settings back: the service on Ubuntu, a watchdog on Windows and macOS. If the computer loses power while connected, settings are restored at the next login.
 
 ## Troubleshooting
 
 ### The dashboard cannot reach the agent
 
-Run `systemctl --user status smartproxy` and `journalctl --user -u smartproxy -n 50`. Start it with `systemctl --user start smartproxy`.
+- **Ubuntu:** run `systemctl --user status smartproxy` and `journalctl --user -u smartproxy -n 50`. Start it with `systemctl --user start smartproxy`.
+- **Windows:** sign out and in again, or open **Smart Proxy** from the Start menu. Logs are in `%LOCALAPPDATA%\SmartProxy`.
+- **macOS:** open **Smart Proxy** from Applications again. Logs are in `~/Library/Logs/SmartProxy`.
 
 ### Port 8765 is in use
 
@@ -157,9 +189,9 @@ Smart Proxy could not reach the internet through its own proxy. Check your conne
 
 The upstream proxy is down, rejected the login, or cannot reach the internet. Nothing was changed. Check it in Settings with **Test connection**.
 
-### Unsupported desktop or locked settings
+### Unsupported system or locked settings
 
-Version 1 supports GNOME only. If an administrator locked the proxy settings, Smart Proxy explains and changes nothing.
+On Linux only the GNOME desktop is supported; other desktops (KDE and others) show "unsupported" and nothing is changed. On Windows, a proxy managed by your organisation (group policy) cannot be changed, and Smart Proxy says so. If an administrator locked the proxy settings, Smart Proxy explains and changes nothing.
 
 ### Some programs are not using the proxy
 
@@ -189,7 +221,7 @@ No, only applications that follow the desktop proxy setting. Full-device routing
 
 ### Does it work on Windows or macOS?
 
-The code is written but has not been run on those systems, so they are not supported yet.
+Versions exist, but they have **not been tested on real Windows or Mac computers**, and the installers are unsigned. Treat them as a preview. Ubuntu with GNOME is the tested platform. If you try Windows or macOS, note your proxy settings first so you can undo them by hand: Windows Settings, Network & Internet, Proxy; macOS System Settings, Network, your connection, Details, Proxies.
 
 ### Can my phone use my computer's internet?
 
@@ -205,4 +237,8 @@ Only as a way to see a USB network connection. Ordinary USB tethering does not m
 
 ### Does it work on Ubuntu?
 
-Yes, Ubuntu with the GNOME desktop is the supported platform in version 1.
+Yes, Ubuntu with the GNOME desktop is the tested platform.
+
+### Do I need to install anything else?
+
+No. The installer includes everything it needs. On Ubuntu a system keyring (installed by default on GNOME) is used to remember upstream proxy passwords; without one, passwords are asked for each session.

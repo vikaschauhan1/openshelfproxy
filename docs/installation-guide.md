@@ -1,6 +1,6 @@
 # Installation guide
 
-Supported and verified in version 1: **Ubuntu 24.04 (x86_64) with the GNOME desktop.** Windows and macOS sections below describe unverified (NOT RUN) packages; other desktops and distributions are not supported yet; see [platform-compatibility.md](platform-compatibility.md).
+Supported and verified: **Ubuntu 24.04 (x86_64) with the GNOME desktop.** Windows and macOS sections below describe unverified (NOT RUN) packages; other desktops and distributions are not supported yet; see [platform-compatibility.md](platform-compatibility.md).
 
 ## Install
 
