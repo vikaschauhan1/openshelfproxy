@@ -14,7 +14,7 @@ If you try Windows or Mac, write down your current proxy settings first (Windows
 
 ## 1. Install (once, about 2 minutes)
 
-Download the file for your system from the project's **Releases** page. Nothing else needs to be installed.
+Download the file for your system from the project's **Releases** page. Nothing else needs to be installed. For exact file names, a checksum check, where files go, and uninstalling, see the [installation guide](installation-guide.md).
 
 ### Ubuntu
 1. Download the file ending in `.deb` (for example `smart-proxy_0.2.0_amd64.deb`).
@@ -23,13 +23,13 @@ Download the file for your system from the project's **Releases** page. Nothing 
 3. Log out and back in once (or restart). Installing changes none of your settings.
 
 ### Windows
-1. Download `SmartProxy-Setup-<version>-x64.exe`.
+1. Download `SmartProxy-Setup-0.2.0-x64.exe`.
 2. Double-click it. Windows says **"Windows protected your PC"** because the installer is not signed. Click **More info**, then **Run anyway**. Only do this for a file you downloaded from the official Releases page.
 3. Click through the installer. It installs just for you and does not ask for an administrator password. Installing changes none of your settings.
 4. Smart Proxy then starts by itself every time you sign in to Windows.
 
 ### Mac
-1. Download the `.dmg` that matches your Mac: **arm64** for Apple Silicon (M1, M2, M3, M4), **x64** for Intel. (Apple menu, About This Mac, shows which you have.)
+1. Download the `.dmg` that matches your Mac: `SmartProxy-0.2.0-arm64.dmg` for Apple Silicon (M1, M2, M3, M4) or `SmartProxy-0.2.0-x64.dmg` for Intel. (Apple menu, About This Mac, shows which you have.)
 2. Open the `.dmg` and drag **Smart Proxy** into **Applications**.
 3. Do not double-click it yet. In Applications, **right-click** (or Control-click) **Smart Proxy**, choose **Open**, then click **Open** again. macOS blocks unsigned apps on a normal double-click. If it still refuses, open System Settings, Privacy & Security, scroll down and click **Open Anyway**.
 4. The first time it runs it sets itself up to start whenever you log in. No administrator password is needed. Installing changes none of your settings.

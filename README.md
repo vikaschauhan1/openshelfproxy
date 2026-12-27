@@ -18,12 +18,12 @@ Full-device (VPN-style) routing is **not implemented** on any system. See [docs/
 Download the file for your system from the **Releases** page, then:
 
 - **Ubuntu:** double-click the `.deb` file, click **Install**. Log out and in once. Press the Super key, type **Smart Proxy**, open it.
-- **Windows:** run `SmartProxy-Setup-<version>-x64.exe` (click *More info, Run anyway* if SmartScreen warns). Open **Smart Proxy** from the Start menu.
+- **Windows:** run `SmartProxy-Setup-0.2.0-x64.exe` (click *More info, Run anyway* if SmartScreen warns). Open **Smart Proxy** from the Start menu.
 - **macOS:** open the `.dmg` that matches your Mac, drag **Smart Proxy** to Applications, then right-click it, choose **Open**, and confirm. (Gatekeeper blocks unsigned apps on a normal double-click.)
 
 Then click **Connect**, then **Allow**. Click **Disconnect** when done and your old settings come back.
 
-Full friendly steps for every system, including sharing with a phone: **[docs/getting-started.md](docs/getting-started.md)**. Publishing this project on GitHub: [docs/publishing-to-github.md](docs/publishing-to-github.md).
+Exact steps for each system (file names, checking the download, uninstalling): **[docs/installation-guide.md](docs/installation-guide.md)**. Full friendly steps for every system, including sharing with a phone: **[docs/getting-started.md](docs/getting-started.md)**. Publishing this project on GitHub: [docs/publishing-to-github.md](docs/publishing-to-github.md).
 
 ## Quick start (users)
 
