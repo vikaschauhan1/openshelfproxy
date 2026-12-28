@@ -37,13 +37,27 @@ Windows and Mac are **previews** (not yet tested by a person on a real machine, 
 
 **Maintainer:** if the Releases page is empty, publish a release: [docs/publishing-to-github.md](docs/publishing-to-github.md).
 
+## npm package (preview)
+
+When published, users with Node.js 22.13 or newer can install the package with `npm install -g openshelf-proxy`. Check the [npm package page](https://www.npmjs.com/package/openshelf-proxy) for availability.
+
+Unlike the desktop installers, the npm package does not install a background service, application menu entry, or automatic crash recovery. Do not run it at the same time as another Smart Proxy installation. Run these commands in separate terminals:
+
+1. `smartproxy watchdog` — keep this running to restore settings if the agent crashes.
+2. `smartproxy start` — keep this running while using Smart Proxy.
+3. `smartproxy open` — open the dashboard. Disconnect in the dashboard before stopping the agent and watchdog. If recovery is needed, run `smartproxy restore`.
+
+Windows and macOS remain previews and require further platform testing. The npm package cannot provide VPN-style full-device routing.
+
+Maintainers: see the [GitHub-only npm publishing steps](docs/publishing-to-npm.md). The workflow tests on Linux; resolve the failing platform checks and test npm installation on Windows and macOS before claiming support.
+
 ## More help
 
 The [user guide](docs/user-guide.md) is also built into the app under **Help & User Guide**.
 
 ## Development
 
-Requires Node.js 22 LTS.
+Requires Node.js 22.13 or newer.
 
 ```
 npm install

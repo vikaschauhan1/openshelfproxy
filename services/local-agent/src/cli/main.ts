@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { spawn } from "node:child_process";
 import { openUrl } from "../util/open.js";
 import path from "node:path";

@@ -1,0 +1,79 @@
+name: Stage npm package
+
+on:
+  workflow_dispatch:
+    inputs:
+      authentication:
+        description: "Use bootstrap only for the first package; use trusted publishing afterwards"
+        required: true
+        type: choice
+        default: trusted
+        options:
+          - bootstrap
+          - trusted
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install GNOME test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y gsettings-desktop-schemas libglib2.0-bin
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:package
+      - name: Pack the tested build
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm-package"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npm-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package/*.tgz
+          if-no-files-found: error
+
+  bootstrap:
+    if: inputs.authentication == 'bootstrap'
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@11.15.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: package
+      - name: Stage package using the temporary npm token
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+        run: npm stage publish package/*.tgz --access public
+
+  trusted:
+    if: inputs.authentication == 'trusted'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global npm@11.15.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: package
+      - name: Stage package using trusted publishing
+        run: npm stage publish package/*.tgz --access public

@@ -39,4 +39,4 @@ jobs:
       - run: npm run typecheck
       # Tests that need real gsettings are skipped off Linux; Windows/macOS adapters are tested with fakes.
       - run: npm test
-      - run: npm run build
+      - run: npm run test:package

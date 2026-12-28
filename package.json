@@ -1,24 +1,44 @@
 {
-  "name": "smart-proxy",
+  "name": "openshelf-proxy",
   "version": "0.2.0",
-  "private": true,
   "description": "Smart Proxy: one-click local proxy with safe system-proxy management",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vikaschauhan1/openshelfproxy.git"
+  },
+  "bin": {
+    "smartproxy": "services/local-agent/dist/cli/main.js"
+  },
+  "files": [
+    "apps/dashboard/dist",
+    "services/local-agent/dist",
+    "services/local-agent/package.json"
+  ],
   "workspaces": [
     "services/*",
     "apps/*"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "build": "npm run build -w @smart-proxy/local-agent && npm run build -w @smart-proxy/dashboard",
+    "prepack": "npm run build",
     "typecheck": "npm run typecheck -w @smart-proxy/local-agent && npm run typecheck -w @smart-proxy/dashboard",
     "test": "npm run test -w @smart-proxy/local-agent",
+    "test:package": "npm run build && node --test tests/npm/package.test.mjs",
     "build:ubuntu-deb": "bash packaging/linux/build-deb.sh",
     "test:network": "bash tests/networking/e2e-netns.sh",
     "test:ui": "bash tests/networking/ui-netns.sh",
     "build:rpm": "bash packaging/linux/build-rpm.sh",
     "build:appimage": "bash packaging/linux/build-appimage.sh"
+  },
+  "dependencies": {
+    "@fastify/websocket": "^11.0.0",
+    "fastify": "^5.0.0",
+    "qrcode": "^1.5.4",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1",
