@@ -2,7 +2,7 @@
 
 Pick your system and follow its section from top to bottom. Each one has the same steps: **download, check, install, open, confirm, uninstall**.
 
-| System | Status | File to download from the [**Releases page**](https://github.com/vikaschauhan1/openshelfproxy/releases/latest) |
+| System | Status | File to download from the [**Releases page**](https://github.com/vikaschauhan1/openshelfproxy/releases) |
 |---|---|---|
 | [Ubuntu 24.04 + GNOME](#ubuntu-2404-gnome) (64-bit Intel/AMD) | **Tested** | `smart-proxy_0.2.0_amd64.deb` |
 | [Windows 10 / 11](#windows-10--11) (64-bit) | Preview, not yet tested on a real PC | `SmartProxy-Setup-0.2.0-x64.exe` |

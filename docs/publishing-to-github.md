@@ -21,21 +21,16 @@ You need a free GitHub account (https://github.com/signup) and `git` installed (
 
 **The Releases page stays empty until you publish a release.** The installers are not stored in the code (they are too big); they are attached to a release. Your Releases page is <https://github.com/vikaschauhan1/openshelfproxy/releases>.
 
-### The automatic way (recommended)
+### The button way (recommended, no command line)
 
-Pushing a version tag makes GitHub build the Ubuntu `.deb`, the Windows `.exe` and both macOS `.dmg` files on its own machines and attach them to a **draft** release:
+1. Push the latest code (`git push`).
+2. On your repository page click **Actions**, then **Release** in the left list, then **Run workflow**. Leave the version as `v0.2.0` (or type a new one) and click the green **Run workflow** button.
+3. Wait about 10 to 15 minutes. GitHub builds the `.deb`, the Windows `.exe` and both macOS `.dmg` files on its own machines, **installs each one on a clean test machine and checks it works**, and only then attaches it.
+4. Open the **Releases** page. The release **Smart Proxy v0.2.0 (preview)** is published with the files under **Assets**. The release text says which files are missing, if any, because their checks failed.
 
-```bash
-cd /var/project/personal-projects/proxy-service
-git tag v0.2.0
-git push origin v0.2.0
-```
+If a job is red, open it and send me the log. A missing Windows or Mac file just means that system did not pass its install test yet.
 
-1. Open the repository's **Actions** tab and wait for the **Release** workflow to finish (about 10 minutes). If a job is red, open it and send me the log.
-2. Open the **Releases** page. A **draft** release `v0.2.0` appears with the installers and a `SHA256SUMS` file attached.
-3. Click the pencil (Edit), write a note such as "Ubuntu 24.04 + GNOME is tested. Windows and macOS are previews: not yet tested on real machines and unsigned. See docs/getting-started.md.", then click **Publish release**.
-
-The tests must pass before anything is attached, so a red build means no installer for that system, which is the intended safety net.
+Tagging from a terminal does the same thing: `git tag v0.2.0 && git push origin v0.2.0`.
 
 ### The manual way
 

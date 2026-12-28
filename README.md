@@ -13,21 +13,33 @@ Version 0.2.0. Modes: one-click local proxy, computer provides proxy (LAN sharin
 
 Full-device (VPN-style) routing is **not implemented** on any system. See [docs/platform-compatibility.md](docs/platform-compatibility.md).
 
-## Just want to use it? (no technical knowledge needed)
+## Download and install (no technical knowledge needed)
 
-Download the file for your system from the **[Releases page](https://github.com/vikaschauhan1/openshelfproxy/releases/latest)** (on this repository, the **Releases** link in the right-hand column), then:
+**Do not use the green "Code" button.** That downloads the program's source code, which cannot be installed. Use the **Releases** page instead.
 
-- **Ubuntu:** double-click the `.deb` file, click **Install**. Log out and in once. Press the Super key, type **Smart Proxy**, open it.
-- **Windows:** run `SmartProxy-Setup-0.2.0-x64.exe` (click *More info, Run anyway* if SmartScreen warns). Open **Smart Proxy** from the Start menu.
-- **macOS:** open the `.dmg` that matches your Mac, drag **Smart Proxy** to Applications, then right-click it, choose **Open**, and confirm. (Gatekeeper blocks unsigned apps on a normal double-click.)
+1. Open the **[Releases page](https://github.com/vikaschauhan1/openshelfproxy/releases)** (also in the right-hand column of this page, under **Releases**).
+2. Open the newest release, scroll to **Assets**, and click the file for your computer:
 
-Then click **Connect**, then **Allow**. Click **Disconnect** when done and your old settings come back.
+| Your computer | Direct download | After it downloads |
+|---|---|---|
+| **Ubuntu** (GNOME desktop) | [`smart-proxy_0.2.0_amd64.deb`](https://github.com/vikaschauhan1/openshelfproxy/releases/download/v0.2.0/smart-proxy_0.2.0_amd64.deb) | Double-click it, click **Install**, type your password, then log out and in once. |
+| **Windows 10 / 11** | [`SmartProxy-Setup-0.2.0-x64.exe`](https://github.com/vikaschauhan1/openshelfproxy/releases/download/v0.2.0/SmartProxy-Setup-0.2.0-x64.exe) | Double-click it. If Windows warns, click **More info**, then **Run anyway**. |
+| **Mac, Apple chip** (M1 to M4) | [`SmartProxy-0.2.0-arm64.dmg`](https://github.com/vikaschauhan1/openshelfproxy/releases/download/v0.2.0/SmartProxy-0.2.0-arm64.dmg) | Open it, drag **Smart Proxy** to Applications, right-click it, choose **Open**. |
+| **Mac, Intel chip** | [`SmartProxy-0.2.0-x64.dmg`](https://github.com/vikaschauhan1/openshelfproxy/releases/download/v0.2.0/SmartProxy-0.2.0-x64.dmg) | Same as above. |
 
-Exact steps for each system (file names, checking the download, uninstalling): **[docs/installation-guide.md](docs/installation-guide.md)**. Full friendly steps for every system, including sharing with a phone: **[docs/getting-started.md](docs/getting-started.md)**. Publishing this project on GitHub: [docs/publishing-to-github.md](docs/publishing-to-github.md).
+If a link says **404 / Not Found**, that file is not published yet. The Releases page lists what exists, and a file is missing when its automatic install test did not pass.
 
-## Quick start (users)
+3. Press the **Super key** (Ubuntu), open the **Start menu** (Windows) or **Applications** (Mac), open **Smart Proxy**, click **Connect**, then **Allow**. Click **Disconnect** when you are done and your old settings come back.
 
-See the [installation guide](docs/installation-guide.md) and [user guide](docs/user-guide.md). It is also available in the app under **Help & User Guide**.
+**I downloaded the ZIP or cloned the code. What now?** That is the source code for developers. Ordinary users should use the files above instead. Developers: see [For developers](docs/installation-guide.md#for-developers-building-the-installers-yourself) and the Development section below.
+
+Windows and Mac are **previews** (not yet tested by a person on a real machine, and unsigned). Ubuntu with GNOME is the tested system. Exact steps for each system: **[docs/installation-guide.md](docs/installation-guide.md)**. Gentler walk-through, including sharing with a phone: **[docs/getting-started.md](docs/getting-started.md)**.
+
+**Maintainer:** if the Releases page is empty, publish a release: [docs/publishing-to-github.md](docs/publishing-to-github.md).
+
+## More help
+
+The [user guide](docs/user-guide.md) is also built into the app under **Help & User Guide**.
 
 ## Development
 
