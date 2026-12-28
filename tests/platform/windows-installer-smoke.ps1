@@ -16,12 +16,13 @@ $before = Get-ItemProperty $inet | Select-Object ProxyEnable, ProxyServer, Proxy
 Write-Host "== Install ($($installer.Name))"
 $p = Start-Process -FilePath $installer.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/LOG=$env:TEMP\sp-install.log" -Wait -PassThru
 Check 'installer exits 0 without an administrator prompt' ($p.ExitCode -eq 0) "exit $($p.ExitCode)"
+if ($p.ExitCode -ne 0 -and (Test-Path "$env:TEMP\sp-install.log")) { Get-Content "$env:TEMP\sp-install.log" -Tail 30 }
 Check 'installed under %LOCALAPPDATA%\Programs\SmartProxy' (Test-Path "$dir\bin\smartproxy.cmd")
 Check 'bundled node.exe present' (Test-Path "$dir\node\node.exe")
 Check 'agent and dashboard files present' ((Test-Path "$dir\agent\dist\cli\main.js") -and (Test-Path "$dir\dashboard\index.html"))
 Check 'user guide shipped' (Test-Path "$dir\docs\user-guide.md")
-$run = Get-ItemProperty $runKey
-Check 'autostart entries registered (agent and watchdog)' (($null -ne $run.SmartProxyAgent) -and ($null -ne $run.SmartProxyWatchdog))
+$run = Get-ItemProperty $runKey -ErrorAction SilentlyContinue
+Check 'autostart entries registered (agent and watchdog)' ($run -and ($null -ne $run.SmartProxyAgent) -and ($null -ne $run.SmartProxyWatchdog))
 $startMenu = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter 'Smart Proxy*' -ErrorAction SilentlyContinue
 Check 'Start-menu shortcut exists' ($null -ne $startMenu)
 $afterInstall = Get-ItemProperty $inet | Select-Object ProxyEnable, ProxyServer, ProxyOverride, AutoConfigURL | ConvertTo-Json -Compress
@@ -54,8 +55,8 @@ $p = Start-Process -FilePath $un.FullName -ArgumentList '/VERYSILENT', '/SUPPRES
 Check 'uninstaller exits 0' ($p.ExitCode -eq 0) "exit $($p.ExitCode)"
 Start-Sleep -Seconds 3
 Check 'program files removed' (-not (Test-Path "$dir\bin\smartproxy.cmd"))
-$run = Get-ItemProperty $runKey
-Check 'autostart entries removed' (($null -eq $run.SmartProxyAgent) -and ($null -eq $run.SmartProxyWatchdog))
+$run = Get-ItemProperty $runKey -ErrorAction SilentlyContinue
+Check 'autostart entries removed' ((-not $run) -or (($null -eq $run.SmartProxyAgent) -and ($null -eq $run.SmartProxyWatchdog)))
 Check 'no Smart Proxy node process left running' (-not (Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir\node\*" }))
 
 if ($script:fail -gt 0) { Write-Host "WINDOWS INSTALLER SMOKE: $script:fail check(s) FAILED"; if (Test-Path "$env:TEMP\sp-install.log") { Get-Content "$env:TEMP\sp-install.log" -Tail 40 }; exit 1 }

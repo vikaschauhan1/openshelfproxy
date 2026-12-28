@@ -59,7 +59,7 @@ var
   ResultCode: Integer;
 begin
   Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-    ExpandConstant('-NoProfile -ExecutionPolicy Bypass -Command "Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Path -like ''{app}\node\*'' } | Stop-Process -Force"'),
+    ExpandConstant('-NoProfile -ExecutionPolicy Bypass -Command "Get-Process node -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like ''{app}\node\*'' } | Stop-Process -Force"'),
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   if FileExists(ExpandConstant('{app}\bin\smartproxy.cmd')) then
     Exec(ExpandConstant('{app}\bin\smartproxy.cmd'), 'restore', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);

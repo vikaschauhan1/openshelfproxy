@@ -15,7 +15,7 @@ Full-device (VPN-style) routing is **not implemented** on any system. See [docs/
 
 ## Just want to use it? (no technical knowledge needed)
 
-Download the file for your system from the **Releases** page, then:
+Download the file for your system from the **[Releases page](https://github.com/vikaschauhan1/openshelfproxy/releases/latest)** (on this repository, the **Releases** link in the right-hand column), then:
 
 - **Ubuntu:** double-click the `.deb` file, click **Install**. Log out and in once. Press the Super key, type **Smart Proxy**, open it.
 - **Windows:** run `SmartProxy-Setup-0.2.0-x64.exe` (click *More info, Run anyway* if SmartScreen warns). Open **Smart Proxy** from the Start menu.

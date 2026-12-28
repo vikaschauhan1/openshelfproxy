@@ -30,12 +30,13 @@ export function resolvePaths(env: NodeJS.ProcessEnv = process.env, platform: Nod
     const support = path.posix.join(home, "Library", "Application Support", "SmartProxy");
     return buildPaths(path.posix, support, path.posix.join(support, "state"), path.posix.join(home, "Library", "Caches", "SmartProxy", "run"));
   }
+  const px = path.posix;
   const home = env.HOME ?? os.homedir();
-  const configDir = path.join(env.XDG_CONFIG_HOME ?? path.join(home, ".config"), "smart-proxy");
-  const stateDir = path.join(env.XDG_STATE_HOME ?? path.join(home, ".local", "state"), "smart-proxy");
-  const runtimeBase = env.XDG_RUNTIME_DIR ?? path.join(os.tmpdir(), `smart-proxy-${os.userInfo().uid}`);
-  const runtimeDir = env.XDG_RUNTIME_DIR ? path.join(runtimeBase, "smart-proxy") : runtimeBase;
-  return buildPaths(path, configDir, stateDir, runtimeDir);
+  const configDir = px.join(env.XDG_CONFIG_HOME ?? px.join(home, ".config"), "smart-proxy");
+  const stateDir = px.join(env.XDG_STATE_HOME ?? px.join(home, ".local", "state"), "smart-proxy");
+  const runtimeBase = env.XDG_RUNTIME_DIR ?? px.join(os.tmpdir(), `smart-proxy-${os.userInfo().uid}`);
+  const runtimeDir = env.XDG_RUNTIME_DIR ? px.join(runtimeBase, "smart-proxy") : runtimeBase;
+  return buildPaths(px, configDir, stateDir, runtimeDir);
 }
 
 function buildPaths(p: path.PlatformPath, configDir: string, stateDir: string, runtimeDir: string): AppPaths {

@@ -29,15 +29,18 @@ check "smoke test passes on the installed copy" $?
 echo "== First run sets up LaunchAgents"
 # 'open' at the end of the app script would try a browser; the sign-in link is printed instead.
 BROWSER_STUB="$(mktemp -d)"; printf '#!/bin/sh\nexit 0\n' > "$BROWSER_STUB/open"; chmod +x "$BROWSER_STUB/open"
-PATH="$BROWSER_STUB:$PATH" timeout 60 "$APP/Contents/MacOS/SmartProxy" >/dev/null 2>&1
+PATH="$BROWSER_STUB:$PATH" "$APP/Contents/MacOS/SmartProxy" >"$HOME/sp-firstrun.log" 2>&1 || true
 [ -f "$HOME/Library/LaunchAgents/com.smartproxy.agent.plist" ] && [ -f "$HOME/Library/LaunchAgents/com.smartproxy.watchdog.plist" ]; check "both LaunchAgent plists were written" $?
 /usr/bin/plutil -lint "$HOME/Library/LaunchAgents/com.smartproxy.agent.plist" >/dev/null; check "agent plist is valid and the template paths were filled in" $?
 ! grep -q '@APP_DIR@' "$HOME/Library/LaunchAgents/com.smartproxy.agent.plist"; check "no unreplaced @APP_DIR@ placeholder" $?
+[ -f "$HOME/sp-firstrun.log" ] && sed "s/^/  firstrun| /" "$HOME/sp-firstrun.log" | tail -8
 H=1; for i in $(seq 1 40); do curl -s -m 2 http://127.0.0.1:8765/api/v1/health | grep -q '"ok":true' && { H=0; break; }; sleep 0.5; done
 check "launchd started the agent (health answers)" $H
-launchctl print "gui/$UIDN/com.smartproxy.agent" >/dev/null 2>&1; check "launchctl lists the agent" $?
-launchctl print "gui/$UIDN/com.smartproxy.watchdog" >/dev/null 2>&1; check "launchctl lists the watchdog" $?
-PID="$(launchctl print "gui/$UIDN/com.smartproxy.agent" 2>/dev/null | awk '/pid =/ {print $3; exit}')"
+DOM="gui/$UIDN"; launchctl print "$DOM" >/dev/null 2>&1 || DOM="user/$UIDN"
+echo "  (launchd domain in use: $DOM)"
+launchctl print "$DOM/com.smartproxy.agent" >/dev/null 2>&1; check "launchctl lists the agent" $?
+launchctl print "$DOM/com.smartproxy.watchdog" >/dev/null 2>&1; check "launchctl lists the watchdog" $?
+PID="$(launchctl print "$DOM/com.smartproxy.agent" 2>/dev/null | awk '/pid =/ {print $3; exit}')"
 if [ -n "$PID" ]; then
   kill -9 "$PID"; sleep 6
   curl -s -m 2 http://127.0.0.1:8765/api/v1/health | grep -q '"ok":true'; check "launchd restarted the agent after SIGKILL (KeepAlive)" $?

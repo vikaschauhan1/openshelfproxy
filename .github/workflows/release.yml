@@ -14,6 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
+      - name: GNOME settings schemas (used by the system-proxy tests)
+        run: sudo apt-get update && sudo apt-get install -y gsettings-desktop-schemas libglib2.0-bin
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -64,6 +66,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
+      - name: Loopback aliases (stand in for LAN devices in the sharing tests)
+        run: for i in 2 3 4 5 6 7 8 9 10; do sudo ifconfig lo0 alias 127.0.0.$i up; done
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

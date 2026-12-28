@@ -239,5 +239,9 @@ try {
   else run("gsettings", ["reset-recursively", "org.gnome.system.proxy"]);
   try { rmSync(TMP, { recursive: true, force: true }); } catch {}
 }
+if (fail) {
+  log("\n== Agent log (for diagnosis)");
+  for (const c of children) if (c.logs?.length) log(c.logs.join("").split("\n").filter((l) => !/ExperimentalWarning|trace-warnings/.test(l)).slice(-60).join("\n"));
+}
 log(`\nSMOKE RESULT (${PLATFORM}): ${pass} passed, ${fail} failed${fail ? `\nFailed: ${failures.join("; ")}` : ""}`);
 process.exit(fail || fatal ? 1 : 0);

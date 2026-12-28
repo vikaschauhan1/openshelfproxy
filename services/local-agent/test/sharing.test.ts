@@ -8,6 +8,14 @@ import { retryWithBackoff, backoffDelay } from "../src/util/backoff.js";
 import { classifyInterface, chooseInterface, ipInSubnet, isPrivateIPv4, listInterfaces, parseProcNetRoute } from "../src/network/interfaces.js";
 import { loopbackResolver, permissivePolicy, startEcho, startTarget, type TestTarget } from "./servers.js";
 
+// These tests stand in for LAN devices with loopback aliases (127.0.0.2, 127.0.0.3, ...). Linux and Windows have the whole
+// 127.0.0.0/8 range; macOS needs `sudo ifconfig lo0 alias 127.0.0.2` first (CI does this), so skip when it is missing.
+const canAlias = await new Promise<boolean>((resolve) => {
+  const s = net.createServer();
+  s.once("error", () => resolve(false));
+  s.listen(0, "127.0.0.2", () => s.close(() => resolve(true)));
+});
+
 const iface = (over: Partial<NetInterface> = {}): NetInterface => ({
   name: "eth0", type: "ethernet", address: "127.0.0.2", netmask: "255.0.0.0", prefix: 8, cidr: "127.0.0.2/8", mac: "00:00:00:00:00:00",
   isPrivate: true, isDefaultRoute: true, priority: 0, ...over,
@@ -123,7 +131,7 @@ afterEach(async () => {
   await echo.close();
 });
 
-describe("HTTP sharing: authentication and access", () => {
+describe.skipIf(!canAlias)("HTTP sharing: authentication and access", () => {
   it("requires the generated credentials (407 otherwise), then forwards", async () => {
     const m = manager();
     await m.start({ protocol: "http" });
@@ -234,7 +242,7 @@ describe("HTTP sharing: authentication and access", () => {
   });
 });
 
-describe("start validation", () => {
+describe.skipIf(!canAlias)("start validation", () => {
   it("refuses to share on a public address", async () => {
     const m = manager({ list: () => [iface({ isPrivate: false, address: "8.8.8.8" })] });
     await expect(m.start({ protocol: "http" })).rejects.toMatchObject({ code: "PUBLIC_INTERFACE" });
@@ -275,7 +283,7 @@ describe("start validation", () => {
   });
 });
 
-describe("SOCKS5 sharing", () => {
+describe.skipIf(!canAlias)("SOCKS5 sharing", () => {
   it("authenticates with username and password and tunnels", async () => {
     const m = manager();
     await m.start({ protocol: "socks5" });
@@ -315,7 +323,7 @@ describe("SOCKS5 sharing", () => {
   });
 });
 
-describe("setup page and QR", () => {
+describe.skipIf(!canAlias)("setup page and QR", () => {
   it("serves a setup page with endpoint details but never the password, and a QR for it", async () => {
     const m = manager();
     await m.start({ protocol: "http" });
@@ -346,7 +354,7 @@ describe("setup page and QR", () => {
   });
 });
 
-describe("network changes while sharing (phase 5)", () => {
+describe.skipIf(!canAlias)("network changes while sharing (phase 5)", () => {
   it("rebinds to the new address, keeps credentials, and recovers after the network returns", async () => {
     let list = [iface()];
     const m = manager({ list: () => list });

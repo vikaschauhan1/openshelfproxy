@@ -234,9 +234,22 @@ export class SessionManager extends EventEmitter {
 
       this.set("CONFIGURING_SYSTEM_PROXY");
       await adapter.apply(changes);
-      const after = await adapter.read(changes.map((c) => ({ schema: c.schema, key: c.key })));
-      const wrong = after.filter((cur) => !adapter.matches(cur, changes.find((c) => c.schema === cur.schema && c.key === cur.key)!.to));
-      if (wrong.length > 0) throw new SessionError("VERIFY_FAILED", "The system did not accept the new proxy settings.", 500);
+      const wanted = new Map(changes.map((c) => [`${c.schema} ${c.key}`, c.to]));
+      let wrong: { schema: string; key: string; value: string }[] = [];
+      // Some systems apply a change a moment after the command returns, so read back a few times before giving up.
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const after = await adapter.read(changes.map((c) => ({ schema: c.schema, key: c.key })));
+        wrong = after.filter((cur) => !adapter.matches(cur, wanted.get(`${cur.schema} ${cur.key}`)!));
+        if (wrong.length === 0) break;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      if (wrong.length > 0) {
+        // Settings values are not secrets (addresses, ports, flags); naming them makes a platform bug diagnosable.
+        this.log.warn("system proxy verification failed", {
+          mismatches: wrong.map((w) => ({ key: w.key, expected: wanted.get(`${w.schema} ${w.key}`), actual: w.value })),
+        });
+        throw new SessionError("VERIFY_FAILED", `The system did not accept the new proxy settings (${wrong.map((w) => w.key).join(", ")}).`, 500);
+      }
       this.checkAbort();
 
       this.set("VALIDATING_PROXY");

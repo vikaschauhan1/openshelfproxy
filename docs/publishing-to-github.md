@@ -19,15 +19,30 @@ You need a free GitHub account (https://github.com/signup) and `git` installed (
 
 ## B. Let people download the installer
 
-Easiest way (works today, no setup):
+**The Releases page stays empty until you publish a release.** The installers are not stored in the code (they are too big); they are attached to a release. Your Releases page is <https://github.com/vikaschauhan1/openshelfproxy/releases>.
 
-1. On your repository page click **Releases > Create a new release**.
-2. Click **Choose a tag**, type `v0.2.0`, and create it.
-3. Drag these files into the box: `dist-deb/smart-proxy_0.2.0_amd64.deb` and its `.sha256` file. After you run the **Platform smoke (real OS)** workflow, its run page has the Windows `.exe` and macOS `.dmg` files under **Artifacts**; download and attach them too. You can add the AppImage and `.rpm` as well, with the note that they are less tested.
-4. In the description write: "Ubuntu 24.04 + GNOME is tested. Windows and macOS are previews, not yet tested on real machines and unsigned. See docs/getting-started.md."
-5. Click **Publish release**.
+### The automatic way (recommended)
 
-Automatic way: pushing a tag such as `v0.2.0` runs `.github/workflows/release.yml`, which builds the packages on GitHub and drafts a release. That workflow has been checked for syntax but has **never run on GitHub**, so the first run may need small fixes. Look at the **Actions** tab if it fails.
+Pushing a version tag makes GitHub build the Ubuntu `.deb`, the Windows `.exe` and both macOS `.dmg` files on its own machines and attach them to a **draft** release:
+
+```bash
+cd /var/project/personal-projects/proxy-service
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+1. Open the repository's **Actions** tab and wait for the **Release** workflow to finish (about 10 minutes). If a job is red, open it and send me the log.
+2. Open the **Releases** page. A **draft** release `v0.2.0` appears with the installers and a `SHA256SUMS` file attached.
+3. Click the pencil (Edit), write a note such as "Ubuntu 24.04 + GNOME is tested. Windows and macOS are previews: not yet tested on real machines and unsigned. See docs/getting-started.md.", then click **Publish release**.
+
+The tests must pass before anything is attached, so a red build means no installer for that system, which is the intended safety net.
+
+### The manual way
+
+1. On the repository page click **Releases > Create a new release**, choose **Choose a tag**, type `v0.2.0` and create it.
+2. Drag in the files. The `.deb` is in `dist-deb/` on the computer where it was built. The Windows `.exe` and macOS `.dmg` come from the **Actions** tab: open a finished **Platform smoke (real OS)** run and download them under **Artifacts** (they are zipped; unzip first).
+3. Only attach a Windows or macOS file if that system's checks in the run are green.
+4. Click **Publish release**.
 
 ## C. Make the project page friendly
 

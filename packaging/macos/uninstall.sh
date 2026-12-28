@@ -5,6 +5,7 @@ APP="${1:-/Applications/Smart Proxy.app}"
 UID_NUM="$(id -u)"
 for label in watchdog agent; do
   launchctl bootout "gui/$UID_NUM/com.smartproxy.$label" >/dev/null 2>&1 || true
+  launchctl bootout "user/$UID_NUM/com.smartproxy.$label" >/dev/null 2>&1 || true
   rm -f "$HOME/Library/LaunchAgents/com.smartproxy.$label.plist"
 done
 [ -x "$APP/Contents/Resources/bin/smartproxy" ] && "$APP/Contents/Resources/bin/smartproxy" restore

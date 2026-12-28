@@ -2,11 +2,13 @@
 
 Pick your system and follow its section from top to bottom. Each one has the same steps: **download, check, install, open, confirm, uninstall**.
 
-| System | Status | File to download from the **Releases** page |
+| System | Status | File to download from the [**Releases page**](https://github.com/vikaschauhan1/openshelfproxy/releases/latest) |
 |---|---|---|
 | [Ubuntu 24.04 + GNOME](#ubuntu-2404-gnome) (64-bit Intel/AMD) | **Tested** | `smart-proxy_0.2.0_amd64.deb` |
 | [Windows 10 / 11](#windows-10--11) (64-bit) | Preview, not yet tested on a real PC | `SmartProxy-Setup-0.2.0-x64.exe` |
 | [macOS 12 or newer](#macos) | Preview, not yet tested on a real Mac | `SmartProxy-0.2.0-arm64.dmg` (Apple Silicon: M1, M2, M3, M4) or `SmartProxy-0.2.0-x64.dmg` (Intel) |
+
+**Where is the Releases page?** On GitHub, open this repository and click **Releases** in the right-hand column, or go straight to <https://github.com/vikaschauhan1/openshelfproxy/releases>. If it says "There aren't any releases here", the maintainer has not published one yet; see [publishing-to-github.md](publishing-to-github.md).
 
 Nothing else has to be installed on any of them: the download includes everything it needs. Installing never changes your proxy settings; that only happens when you click **Connect** and **Allow**. Other Linux desktops (KDE and others) are not supported; see [platform-compatibility.md](platform-compatibility.md).
 
