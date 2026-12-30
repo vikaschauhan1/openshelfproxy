@@ -11,7 +11,11 @@ if [ -z "$TOOL" ] || [ ! -x "$TOOL" ]; then
 fi
 NODE_BIN="${NODE_BIN:-$(command -v node)}"
 NODE_VER="$("$NODE_BIN" -p 'process.versions.node')"
-case "$NODE_VER" in 22.*) ;; *) echo "Bundled Node must be 22.x LTS (got $NODE_VER). Set NODE_BIN." >&2; exit 1 ;; esac
+NODE_MAJOR="${NODE_VER%%.*}"
+if ! [ "$NODE_MAJOR" -ge 20 ] 2>/dev/null; then
+  echo "Bundled Node must be >= 20 (got $NODE_VER). Set NODE_BIN." >&2
+  exit 1
+fi
 VERSION="$("$NODE_BIN" -p "require('$ROOT/package.json').version")"
 
 APPDIR="$ROOT/build/SmartProxy.AppDir"

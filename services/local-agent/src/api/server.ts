@@ -12,6 +12,7 @@ import { diagnoseUpstream } from "../profiles/diagnose.js";
 import { ProfileError, profileInputSchema, type ProfileStore } from "../profiles/store.js";
 import type { SharingManager } from "../sharing/manager.js";
 import { SessionError, type SessionManager } from "../sessions/manager.js";
+import { discoverNetworkProxy } from "../network/discovery.js";
 import { hostSchema, upstreamInputSchema, type SecretStore, type SettingsStore } from "../settings/store.js";
 import type { Logger } from "../util/logger.js";
 
@@ -44,7 +45,14 @@ const MIME: Record<string, string> = {
   ".map": "application/json",
 };
 
-const connectBody = z.object({ approve: z.boolean().optional(), upstreamPassword: z.string().max(255).optional() }).strict();
+const connectBody = z
+  .object({
+    approve: z.boolean().optional(),
+    upstreamPassword: z.string().max(255).optional(),
+    mode: z.enum(["local", "discover"]).optional(),
+    pacUrl: z.string().url().max(1024).optional(),
+  })
+  .strict();
 const recoverBody = z.object({ force: z.boolean().optional() }).strict();
 const ORDERS: Record<string, InterfaceType[]> = {
   ethernet: ["ethernet", "wifi", "usb"],
@@ -176,6 +184,13 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.get("/api/v1/statistics", async () => ({ local: manager.status().stats, sharing: sharing.status().stats }));
 
   app.post("/api/v1/sessions/plan", async () => manager.plan());
+  app.post("/api/v1/network/discover", async (req) => {
+    const body = z.object({ pacUrl: z.string().url().max(1024).optional() }).strict().parse(req.body ?? {});
+    const res = await discoverNetworkProxy(body.pacUrl);
+    if (!res.found) return res;
+    return { found: true, source: res.source, pacUrl: res.pacUrl, sampleProxies: res.sampleProxies };
+  });
+
   app.post("/api/v1/sessions/connect", async (req, reply) => {
     const body = connectBody.parse(req.body ?? {});
     const result = await manager.connect(body);

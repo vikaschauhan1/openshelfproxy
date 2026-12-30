@@ -74,7 +74,13 @@ export function parseProcNetRoute(text: string): string | null {
 }
 
 const realDeps: InterfaceDeps = {
-  networkInterfaces: () => os.networkInterfaces(),
+  networkInterfaces: () => {
+    try {
+      return os.networkInterfaces();
+    } catch {
+      return {};
+    }
+  },
   sysInfo: (name) => {
     if (process.platform !== "linux") return { wireless: false, usb: false };
     try {

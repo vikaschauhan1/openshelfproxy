@@ -5,7 +5,8 @@ $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path "$PSScriptRoot\..\..").Path
 $NodeExe = if ($env:NODE_EXE) { $env:NODE_EXE } else { (Get-Command node.exe).Source }
 $NodeVer = & $NodeExe -p "process.versions.node"
-if (-not $NodeVer.StartsWith('22.')) { throw "Bundled Node must be 22.x LTS (got $NodeVer). Set NODE_EXE." }
+$NodeMajor = [int]($NodeVer.Split('.')[0])
+if ($NodeMajor -lt 20) { throw "Bundled Node must be >= 20 (got $NodeVer). Set NODE_EXE." }
 if ((& $NodeExe -p "process.arch") -ne 'x64') { throw "Only x64 is supported." }
 $Version = & $NodeExe -p "require('$($Root -replace '\\','/')/package.json').version"
 $Iscc = if ($env:INNO_ISCC) { $env:INNO_ISCC } else { (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source }

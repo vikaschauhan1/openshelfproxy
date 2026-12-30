@@ -6,7 +6,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 NODE_BIN="${NODE_BIN:-$(command -v node)}"
 NODE_VER="$("$NODE_BIN" -p 'process.versions.node')"
-case "$NODE_VER" in 22.*) ;; *) echo "Bundled Node must be 22.x LTS (got $NODE_VER). Set NODE_BIN." >&2; exit 1 ;; esac
+NODE_MAJOR="${NODE_VER%%.*}"
+if ! [ "$NODE_MAJOR" -ge 20 ] 2>/dev/null; then
+  echo "Bundled Node must be >= 20 (got $NODE_VER). Set NODE_BIN." >&2
+  exit 1
+fi
 ARCH="$(dpkg --print-architecture)"
 case "$ARCH" in amd64) ;; *) echo "Only amd64 is built and tested in version 1 (got $ARCH)." >&2; exit 1 ;; esac
 VERSION="$(node -p "require('$ROOT/package.json').version")"

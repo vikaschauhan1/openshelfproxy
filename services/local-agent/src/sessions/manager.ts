@@ -6,6 +6,7 @@ import { DirectDialer, type Dialer } from "../proxy/dialer.js";
 import { HttpProxyEngine, type ProxyEngine, type ProxyStats } from "../proxy/engine.js";
 import { probeConnect } from "../proxy/probe.js";
 import { createUpstreamDialer, type UpstreamConfig } from "../proxy/upstream.js";
+import { createPacDialer, discoverNetworkProxy } from "../network/discovery.js";
 import { restoreSettings, type RecoveryState, type RecoveryStore } from "../recovery/recovery.js";
 import type { SecretStore, SettingsStore } from "../settings/store.js";
 import { retryWithBackoff, type BackoffOptions } from "../util/backoff.js";
@@ -141,7 +142,7 @@ export class SessionManager extends EventEmitter {
     return { capabilities, permissionGranted: this.deps.settings.get().permissionGranted, proxy, changes };
   }
 
-  async connect(opts: { approve?: boolean; upstreamPassword?: string } = {}): Promise<ConnectResult> {
+  async connect(opts: { approve?: boolean; upstreamPassword?: string; mode?: "local" | "discover"; pacUrl?: string } = {}): Promise<ConnectResult> {
     if (this.busy || (this.state !== "DISCONNECTED" && this.state !== "ERROR")) {
       throw new SessionError("INVALID_STATE", `Cannot connect while the state is ${this.state}.`);
     }
@@ -161,7 +162,7 @@ export class SessionManager extends EventEmitter {
         }
         await this.deps.settings.update({ permissionGranted: true });
       }
-      await this.runConnect(opts.upstreamPassword);
+      await this.runConnect(opts.upstreamPassword, opts.mode, opts.pacUrl);
       return { status: "connected" };
     } catch (err) {
       const e = err instanceof SessionError ? err : new SessionError("CONNECT_FAILED", (err as Error).message, 500);
@@ -177,7 +178,18 @@ export class SessionManager extends EventEmitter {
     if (this.abortRequested) throw new SessionError("CANCELLED", "Connection was cancelled.");
   }
 
-  async buildDialer(passwordOverride?: string): Promise<{ dialer: Dialer; info: StatusView["upstream"] }> {
+  async buildDialer(passwordOverride?: string, mode?: "local" | "discover", pacUrl?: string): Promise<{ dialer: Dialer; info: StatusView["upstream"] }> {
+    if (mode === "discover") {
+      const res = await discoverNetworkProxy(pacUrl);
+      if (!res.found) {
+        throw new SessionError(res.code, res.message, 400);
+      }
+      const first = res.sampleProxies[0]!;
+      return {
+        dialer: createPacDialer(res.pacScript),
+        info: { type: `pac (${first.type})`, host: first.host, port: first.port },
+      };
+    }
     const s = this.deps.settings.get();
     const up = s.upstream?.enabled ? s.upstream : null;
     if (!up) return { dialer: this.deps.dialerFactory?.(null) ?? new DirectDialer(this.deps.resolver), info: null };
@@ -196,12 +208,12 @@ export class SessionManager extends EventEmitter {
     };
   }
 
-  private async runConnect(passwordOverride?: string): Promise<void> {
+  private async runConnect(passwordOverride?: string, mode?: "local" | "discover", pacUrl?: string): Promise<void> {
     const { adapter, recovery, settings } = this.deps;
     let applied = false;
     try {
       this.set("STARTING_PROXY");
-      const { dialer, info } = await this.buildDialer(passwordOverride);
+      const { dialer, info } = await this.buildDialer(passwordOverride, mode, pacUrl);
       this.checkAbort();
       const engine = (this.deps.createEngine ?? ((d, p) => new HttpProxyEngine({ dialer: d, preferredPort: p, logger: this.log })))(
         dialer,

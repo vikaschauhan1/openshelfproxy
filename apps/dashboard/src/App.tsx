@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError, fmtBytes, type Plan, type Settings, type Status } from "./api";
+import { api, ApiError, discoverNetworkProxy, fmtBytes, type DiscoverResult, type Plan, type Settings, type Status } from "./api";
 import { ProfilesPanel } from "./Profiles";
 import { SharingPanel } from "./Sharing";
 import { Markdown } from "./Markdown";
@@ -118,9 +118,10 @@ function Notice(props: { kind: "info" | "warn" | "error" | "ok"; title?: string;
   );
 }
 
-type Mode = "local" | "computer" | "phone" | "existing";
+type Mode = "local" | "discover" | "computer" | "phone" | "existing";
 const MODES: { id: Mode; title: string; text: string }[] = [
   { id: "local", title: "One-click local proxy", text: "Start a proxy on this computer and use it here. One click, nothing to type." },
+  { id: "discover", title: "Discover network proxy", text: "Find a WPAD/PAC proxy advertised by your Wi-Fi or LAN." },
   { id: "computer", title: "Computer provides proxy", text: "Let your phone or another device use this computer's internet through a proxy." },
   { id: "phone", title: "Phone provides proxy", text: "Use a proxy running on your phone as this computer's connection." },
   { id: "existing", title: "Use existing proxy", text: "Send this computer's traffic through a proxy from a provider or your own server." },
@@ -136,11 +137,32 @@ function Home({ status }: { status: Status }) {
   const [working, setWorking] = useState(false);
   const approved = useRef(false);
 
+  const [discoverRes, setDiscoverRes] = useState<DiscoverResult | null>(null);
+  const [discovering, setDiscovering] = useState(false);
+
+  const runDiscover = async () => {
+    setMsg(null);
+    setDiscovering(true);
+    try {
+      setDiscoverRes(await discoverNetworkProxy());
+    } catch (e) {
+      setDiscoverRes({ found: false, code: "DISCOVERY_FAILED", message: e instanceof Error ? e.message : "Discovery failed." });
+    } finally {
+      setDiscovering(false);
+    }
+  };
+
   const connect = async (approve: boolean, upstreamPassword?: string) => {
     setMsg(null);
     setWorking(true);
     try {
-      await api("POST", "/sessions/connect", { approve, ...(upstreamPassword ? { upstreamPassword } : {}) });
+      const payload: Record<string, unknown> = { approve };
+      if (upstreamPassword) payload.upstreamPassword = upstreamPassword;
+      if (mode === "discover") {
+        payload.mode = "discover";
+        if (discoverRes?.found && discoverRes.pacUrl) payload.pacUrl = discoverRes.pacUrl;
+      }
+      await api("POST", "/sessions/connect", payload);
       setPlan(null);
       setPwPrompt(false);
       setPassword("");
@@ -184,6 +206,26 @@ function Home({ status }: { status: Status }) {
       </section>
 
       {mode === "computer" && <SharingPanel />}
+      {mode === "discover" && (
+        <section className="card" aria-labelledby="disc">
+          <h2 id="disc">Network proxy discovery (WPAD / PAC)</h2>
+          <p className="hint">Checks for a proxy advertised by your connected network without scanning LAN devices.</p>
+          <div className="actions" style={{ justifyContent: "flex-start", marginBottom: "0.75rem" }}>
+            <button type="button" disabled={busy || discovering} onClick={() => void runDiscover()}>
+              {discovering ? "Discovering..." : "Discover network proxy"}
+            </button>
+          </div>
+          {discoverRes && discoverRes.found && (
+            <Notice kind="ok" title="Proxy advertised">
+              Source: <code>{discoverRes.source}</code> ({discoverRes.pacUrl})<br />
+              Proxy: <code>{discoverRes.sampleProxies?.[0]?.type.toUpperCase()} {discoverRes.sampleProxies?.[0]?.host}:{discoverRes.sampleProxies?.[0]?.port}</code>
+            </Notice>
+          )}
+          {discoverRes && !discoverRes.found && (
+            <Notice kind="error" title="No proxy advertised">{discoverRes.message}</Notice>
+          )}
+        </section>
+      )}
       {(mode === "phone" || mode === "existing") && <ProfilesPanel kind={mode} locked={state !== "DISCONNECTED" && state !== "ERROR"} />}
 
       {mode !== "computer" && (

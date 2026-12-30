@@ -90,6 +90,19 @@ export async function signInFromFragment(): Promise<void> {
   await api("POST", "/auth/exchange", { code: m[1] });
 }
 
+export interface DiscoverResult {
+  found: boolean;
+  source?: string;
+  pacUrl?: string;
+  sampleProxies?: Array<{ type: string; host: string; port: number }>;
+  code?: string;
+  message?: string;
+}
+
+export function discoverNetworkProxy(pacUrl?: string): Promise<DiscoverResult> {
+  return api<DiscoverResult>("POST", "/api/v1/network/discover", pacUrl ? { pacUrl } : {});
+}
+
 export interface NetInterface {
   name: string;
   type: string;
